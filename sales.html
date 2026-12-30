@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <h2 class="page-greeting">Sales history</h2>
+        <p class="page-subtitle">Every bill generated at your counter. Open any invoice to view or print its receipt.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" href="{{ url_for('billing_page') }}">
+            <svg class="icon"><use href="#i-plus"></use></svg>
+            <span>New Bill</span>
+        </a>
+    </div>
+</section>
+
+<section class="summary-strip summary-strip-3" aria-label="Sales summary">
+    <div class="summary-item">
+        <span class="summary-icon summary-icon-green"><svg class="icon"><use href="#i-receipt"></use></svg></span>
+        <div><span>Total bills</span><strong id="sales-total-bills">—</strong></div>
+    </div>
+    <div class="summary-item">
+        <span class="summary-icon summary-icon-blue"><svg class="icon"><use href="#i-rupee"></use></svg></span>
+        <div><span>Total revenue</span><strong id="sales-total-revenue">—</strong></div>
+    </div>
+    <div class="summary-item">
+        <span class="summary-icon summary-icon-amber"><svg class="icon"><use href="#i-trend"></use></svg></span>
+        <div><span>Average bill value</span><strong id="sales-avg-bill">—</strong></div>
+    </div>
+</section>
+
+<section class="card table-card" aria-labelledby="sales-list-title">
+    <div class="toolbar">
+        <h3 class="sr-only" id="sales-list-title">All bills</h3>
+        <div class="search-box">
+            <svg class="icon"><use href="#i-search"></use></svg>
+            <input type="search" id="sales-search" placeholder="Search invoice number or customer…" aria-label="Search bills" autocomplete="off">
+        </div>
+        <div class="toolbar-filters">
+            <select id="payment-filter" class="select-control" aria-label="Filter by payment method">
+                <option value="all">All payments</option>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI (Google Pay / PhonePe)</option>
+                <option value="Debit Card">Debit Card</option>
+                <option value="Credit Card">Credit Card</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="table-wrap" id="sales-table-wrap">
+        <table class="data-table sales-table">
+            <thead>
+                <tr>
+                    <th>Invoice</th>
+                    <th>Date &amp; time</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Payment</th>
+                    <th class="text-right">Amount</th>
+                    <th class="text-right">Receipt</th>
+                </tr>
+            </thead>
+            <tbody id="sales-body">
+                <tr><td colspan="7" class="table-message">Loading sales…</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty-state" id="sales-empty" hidden>
+        <span class="empty-icon"><svg class="icon"><use href="#i-receipt"></use></svg></span>
+        <h3>No bills found</h3>
+        <p id="sales-empty-text">Try a different search or payment filter.</p>
+        <a class="btn btn-primary" href="{{ url_for('billing_page') }}">Create your first bill</a>
+    </div>
+
+    <div class="table-footer">
+        <span id="sales-count">—</span>
+        <span class="table-foot-note">Showing the latest 100 bills</span>
+    </div>
+</section>
+{% endblock %}

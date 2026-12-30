@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <h2 class="page-greeting">Stock alerts</h2>
+        <p class="page-subtitle">Products at or below their low-stock threshold. Restock them before they sell out.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-secondary" href="{{ url_for('products_page') }}">
+            <svg class="icon"><use href="#i-box"></use></svg>
+            <span>Manage products</span>
+        </a>
+    </div>
+</section>
+
+<section class="summary-strip summary-strip-3" aria-label="Stock health summary">
+    <div class="summary-item summary-item-red">
+        <span class="summary-icon summary-icon-red"><svg class="icon"><use href="#i-x"></use></svg></span>
+        <div><span>Out of stock</span><strong id="alerts-out-count">—</strong></div>
+    </div>
+    <div class="summary-item summary-item-amber">
+        <span class="summary-icon summary-icon-amber"><svg class="icon"><use href="#i-alert"></use></svg></span>
+        <div><span>Running low</span><strong id="alerts-low-count">—</strong></div>
+    </div>
+    <div class="summary-item summary-item-green">
+        <span class="summary-icon summary-icon-green"><svg class="icon"><use href="#i-package-check"></use></svg></span>
+        <div><span>Healthy stock</span><strong id="alerts-healthy-count">—</strong></div>
+    </div>
+</section>
+
+<section class="card table-card" aria-labelledby="alerts-list-title">
+    <div class="card-head card-head-padded">
+        <div>
+            <h3 id="alerts-list-title">Needs restocking</h3>
+            <p id="alerts-list-subtitle">Loading stock levels…</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="refresh-alerts-btn">
+            <svg class="icon"><use href="#i-refresh"></use></svg>
+            <span>Refresh</span>
+        </button>
+    </div>
+
+    <div class="table-wrap" id="alerts-table-wrap">
+        <table class="data-table alerts-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Stock level</th>
+                    <th>Alert at</th>
+                    <th>Suggested reorder</th>
+                    <th class="text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody id="alerts-body">
+                <tr><td colspan="6" class="table-message">Checking stock levels…</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty-state" id="alerts-empty" hidden>
+        <span class="empty-icon empty-icon-green"><svg class="icon"><use href="#i-package-check"></use></svg></span>
+        <h3>All stocked up!</h3>
+        <p>Every product is above its low-stock threshold. We'll flag items here as soon as they need restocking.</p>
+        <a class="btn btn-secondary" href="{{ url_for('products_page') }}">View products</a>
+    </div>
+</section>
+
+<dialog id="restock-dialog" class="modal form-modal" aria-labelledby="restock-modal-title">
+    <form id="restock-form" class="modal-card" novalidate>
+        <div class="modal-head">
+            <div>
+                <span class="eyebrow">Stock in</span>
+                <h2 id="restock-modal-title">Restock product</h2>
+            </div>
+            <button type="button" class="icon-btn" data-close-dialog aria-label="Close form">
+                <svg class="icon"><use href="#i-x"></use></svg>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <input type="hidden" id="restock-product-id">
+            <div class="restock-product">
+                <span class="product-avatar" id="restock-avatar">S</span>
+                <div>
+                    <strong id="restock-product-name">Product</strong>
+                    <span id="restock-product-meta">—</span>
+                </div>
+                <span class="badge" id="restock-product-status">Low stock</span>
+            </div>
+
+            <div class="field">
+                <label for="restock-quantity">Quantity received</label>
+                <input type="number" id="restock-quantity" min="1" max="1000000" step="1" inputmode="numeric" placeholder="Enter quantity" required>
+                <small class="field-hint" id="restock-hint">—</small>
+            </div>
+            <div class="quick-qty" id="restock-quick-qty" role="group" aria-label="Quick quantity options"></div>
+
+            <div class="restock-preview">
+                <span>New stock after restock</span>
+                <strong id="restock-preview-value">—</strong>
+            </div>
+            <div class="form-error" id="restock-form-error" role="alert" hidden></div>
+        </div>
+
+        <div class="modal-foot">
+            <button type="button" class="btn btn-secondary" data-close-dialog>Cancel</button>
+            <button type="submit" class="btn btn-primary" id="restock-submit">Add to stock</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

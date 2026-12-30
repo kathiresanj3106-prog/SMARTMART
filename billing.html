@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="billing-workspace" id="billing-workspace">
+    <div class="billing-layout">
+        <section class="card catalog-card" aria-labelledby="catalog-title">
+            <div class="catalog-head">
+                <div>
+                    <span class="eyebrow" id="catalog-step-label">Step 1 · Add items</span>
+                    <h2 id="catalog-title">Pick products</h2>
+                    <p class="page-subtitle" id="catalog-subtitle">Tap products to add them to the bill. Totals calculate automatically.</p>
+                </div>
+                <div class="search-box catalog-search">
+                    <svg class="icon"><use href="#i-search"></use></svg>
+                    <input type="search" id="bill-search" placeholder="Search products or SKU…" aria-label="Search products" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="category-chips" id="billing-categories" role="group" aria-label="Filter products by category"></div>
+
+            <div class="product-grid" id="billing-products" aria-live="polite">
+                <div class="product-tile tile-skeleton"></div>
+                <div class="product-tile tile-skeleton"></div>
+                <div class="product-tile tile-skeleton"></div>
+                <div class="product-tile tile-skeleton"></div>
+                <div class="product-tile tile-skeleton"></div>
+                <div class="product-tile tile-skeleton"></div>
+            </div>
+        </section>
+
+        <aside class="card cart-card" aria-labelledby="cart-title">
+            <div class="cart-head">
+                <div>
+                    <span class="eyebrow" id="cart-step-label">Step 2 · Review &amp; pay</span>
+                    <h2 id="cart-title">Current bill</h2>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="clear-cart-btn" disabled>
+                    <svg class="icon"><use href="#i-trash"></use></svg>
+                    <span>Clear</span>
+                </button>
+            </div>
+
+            <div class="field cart-customer">
+                <label for="bill-customer">Customer name <span class="label-optional">Optional</span></label>
+                <input type="text" id="bill-customer" placeholder="Walk-in Customer" maxlength="80" autocomplete="off">
+            </div>
+
+            <div class="cart-items" id="cart-items"></div>
+
+            <div class="cart-summary">
+                <div class="cart-row">
+                    <span>Subtotal <small id="cart-item-count"></small></span>
+                    <strong id="cart-subtotal">₹0.00</strong>
+                </div>
+                <div class="cart-discount-row">
+                    <label for="bill-discount">Discount (₹)</label>
+                    <div class="discount-input">
+                        <span>₹</span>
+                        <input type="number" id="bill-discount" min="0" step="1" value="0" inputmode="decimal" aria-label="Discount amount in rupees">
+                    </div>
+                </div>
+                <div class="cart-total">
+                    <span>Total payable</span>
+                    <strong id="cart-total">₹0.00</strong>
+                </div>
+            </div>
+
+            <div class="payment-block">
+                <span class="payment-label">Payment method <small>Final step</small></span>
+                <div class="payment-options" id="payment-options" role="radiogroup" aria-label="Payment method">
+                    <button type="button" class="payment-option active" data-payment="Cash" role="radio" aria-checked="true">
+                        <svg class="icon"><use href="#i-wallet"></use></svg>
+                        <span class="payment-option-copy"><strong>Cash</strong></span>
+                    </button>
+                    <button type="button" class="payment-option" data-payment="UPI" role="radio" aria-checked="false">
+                        <svg class="icon"><use href="#i-qr"></use></svg>
+                        <span class="payment-option-copy"><strong>UPI</strong><small>Google Pay / PhonePe</small></span>
+                    </button>
+                    <button type="button" class="payment-option" data-payment="Debit Card" role="radio" aria-checked="false">
+                        <svg class="icon"><use href="#i-card"></use></svg>
+                        <span class="payment-option-copy"><strong>Debit Card</strong></span>
+                    </button>
+                    <button type="button" class="payment-option" data-payment="Credit Card" role="radio" aria-checked="false">
+                        <svg class="icon"><use href="#i-card"></use></svg>
+                        <span class="payment-option-copy"><strong>Credit Card</strong></span>
+                    </button>
+                </div>
+                <div class="qr-payment-note" id="qr-payment-note" hidden>
+                    <span class="qr-payment-icon"><svg class="icon"><use href="#i-qr"></use></svg></span>
+                    <div>
+                        <strong>UPI QR code</strong>
+                        <span>A UPI QR code for Google Pay, PhonePe or any UPI app will appear on the receipt for the bill total.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-error" id="billing-error" role="alert" hidden></div>
+
+            <button type="button" class="btn btn-primary btn-lg btn-block" id="complete-sale-btn" disabled>
+                <svg class="icon"><use href="#i-check-circle"></use></svg>
+                <span class="btn-label">Complete bill</span>
+            </button>
+            <p class="cart-note">
+                <svg class="icon"><use href="#i-info"></use></svg>
+                Stock updates automatically and the bill is saved to Sales History.
+            </p>
+        </aside>
+    </div>
+</div>
+{% endblock %}

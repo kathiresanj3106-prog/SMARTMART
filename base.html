@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f2a20">
+    <title>{{ page_title }} · {{ shop.name }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        window.SMARTMART = {
+            csrfToken: {{ csrf_token()|tojson }},
+            shop: {{ shop|tojson }},
+            user: {
+                fullName: {{ current_user.full_name|tojson }},
+                username: {{ current_user.username|tojson }},
+                role: {{ current_user.role|tojson }}
+            }
+        };
+    </script>
+    <script src="{{ url_for('static', filename='js/qrcode.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+    {% if page_script %}
+    <script src="{{ url_for('static', filename='js/' ~ page_script) }}" defer></script>
+    {% endif %}
+</head>
+<body class="app-page" data-page="{{ active_page }}">
+    {% include '_icons.html' %}
+
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+            <div class="sidebar-awning" aria-hidden="true"></div>
+            <a class="brand" href="{{ url_for('dashboard') }}">
+                <span class="brand-mark"><svg class="icon"><use href="#i-store"></use></svg></span>
+                <span class="brand-text">
+                    <strong>{{ shop.name }}</strong>
+                    <span>{{ shop.tagline }}</span>
+                </span>
+            </a>
+
+            <nav class="nav">
+                <p class="nav-label">Workspace</p>
+                <a class="nav-item {{ 'active' if active_page == 'dashboard' }}" href="{{ url_for('dashboard') }}" {{ 'aria-current=page' if active_page == 'dashboard' }}>
+                    <svg class="icon"><use href="#i-grid"></use></svg>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-item {{ 'active' if active_page == 'billing' }}" href="{{ url_for('billing_page') }}" {{ 'aria-current=page' if active_page == 'billing' }}>
+                    <svg class="icon"><use href="#i-receipt"></use></svg>
+                    <span>New Bill</span>
+                </a>
+
+                <p class="nav-label">Inventory</p>
+                <a class="nav-item {{ 'active' if active_page == 'products' }}" href="{{ url_for('products_page') }}" {{ 'aria-current=page' if active_page == 'products' }}>
+                    <svg class="icon"><use href="#i-box"></use></svg>
+                    <span>Products</span>
+                </a>
+                <a class="nav-item {{ 'active' if active_page == 'alerts' }}" href="{{ url_for('alerts_page') }}" {{ 'aria-current=page' if active_page == 'alerts' }}>
+                    <svg class="icon"><use href="#i-alert"></use></svg>
+                    <span>Stock Alerts</span>
+                    <span class="nav-badge" id="sidebar-alert-count" hidden>0</span>
+                </a>
+                <a class="nav-item {{ 'active' if active_page == 'sales' }}" href="{{ url_for('sales_page') }}" {{ 'aria-current=page' if active_page == 'sales' }}>
+                    <svg class="icon"><use href="#i-trend"></use></svg>
+                    <span>Sales History</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-spacer"></div>
+
+            <div class="sidebar-tip">
+                <span class="sidebar-tip-icon"><svg class="icon"><use href="#i-sparkle"></use></svg></span>
+                <p><strong>Stay stocked.</strong> Low-stock items are flagged automatically so you can reorder on time.</p>
+            </div>
+
+            <div class="sidebar-user">
+                {% set name_parts = current_user.full_name.split() %}
+                <span class="avatar avatar-sm">{{ (name_parts[0][0] ~ (name_parts[-1][0] if name_parts|length > 1 else ''))|upper }}</span>
+                <div class="sidebar-user-info">
+                    <strong>{{ current_user.full_name }}</strong>
+                    <span>{{ 'Store Admin' if current_user.role == 'admin' else current_user.role|title }}</span>
+                </div>
+                <form method="post" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="icon-btn icon-btn-dark" title="Sign out" aria-label="Sign out">
+                        <svg class="icon"><use href="#i-logout"></use></svg>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <div class="main-shell">
+            <header class="topbar">
+                <button type="button" class="icon-btn mobile-menu" id="menu-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+                    <svg class="icon"><use href="#i-menu"></use></svg>
+                </button>
+                <div class="topbar-title">
+                    <span class="topbar-eyebrow">{{ shop.name }} · {{ shop.tagline }}</span>
+                    <h1>{{ page_title }}</h1>
+                </div>
+                <div class="topbar-actions">
+                    <div class="notif-center" id="notif-center">
+                        <button type="button" class="icon-btn notif-toggle" id="notif-toggle" aria-label="Stock alert notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notif-panel">
+                            <svg class="icon"><use href="#i-bell"></use></svg>
+                            <span class="notif-badge" id="notif-badge" hidden>0</span>
+                        </button>
+                        <div class="notif-panel" id="notif-panel" role="region" aria-label="Stock alert notifications" hidden>
+                            <div class="notif-head">
+                                <div>
+                                    <strong>Stock alerts</strong>
+                                    <span id="notif-subtitle">Checking shelves…</span>
+                                </div>
+                                <button type="button" class="icon-btn notif-close" id="notif-close" aria-label="Close notifications">
+                                    <svg class="icon"><use href="#i-x"></use></svg>
+                                </button>
+                            </div>
+                            <div class="notif-list" id="notif-list">
+                                <div class="notif-empty">Checking stock levels…</div>
+                            </div>
+                            <a class="notif-foot" href="{{ url_for('alerts_page') }}">
+                                <span>Open Stock Alerts</span>
+                                <svg class="icon"><use href="#i-arrow-right"></use></svg>
+                            </a>
+                        </div>
+                    </div>
+                    <span class="date-chip" title="Today's date">
+                        <svg class="icon"><use href="#i-calendar"></use></svg>
+                        <span id="topbar-date"></span>
+                    </span>
+                    {% if active_page != 'billing' %}
+                    <a class="btn btn-primary btn-sm topbar-cta" href="{{ url_for('billing_page') }}">
+                        <svg class="icon"><use href="#i-plus"></use></svg>
+                        <span>New Bill</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </header>
+
+            <main class="page-content">
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="app-footer">
+                © {{ current_year }} {{ shop.name }} · Local Shop Billing &amp; Stock Alert System
+            </footer>
+        </div>
+    </div>
+
+    <dialog id="confirm-dialog" class="modal confirm-modal" aria-labelledby="confirm-title">
+        <form method="dialog" class="confirm-card">
+            <div class="confirm-icon" id="confirm-icon">
+                <svg class="icon"><use href="#i-alert"></use></svg>
+            </div>
+            <h2 id="confirm-title">Are you sure?</h2>
+            <p id="confirm-message">This action cannot be undone.</p>
+            <div class="confirm-actions">
+                <button type="submit" value="cancel" class="btn btn-secondary" id="confirm-cancel">Cancel</button>
+                <button type="submit" value="confirm" class="btn btn-danger" id="confirm-ok">Delete</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="receipt-dialog" class="modal receipt-modal" aria-labelledby="receipt-dialog-title">
+        <div class="receipt-shell">
+            <div class="receipt-topbar no-print">
+                <h2 id="receipt-dialog-title">Bill receipt</h2>
+                <button type="button" class="icon-btn" data-close-dialog aria-label="Close receipt">
+                    <svg class="icon"><use href="#i-x"></use></svg>
+                </button>
+            </div>
+            <div class="receipt-paper" id="receipt-content"></div>
+            <div class="receipt-actions no-print">
+                <button type="button" class="btn btn-secondary" data-close-dialog>Close</button>
+                <button type="button" class="btn btn-primary" id="print-receipt-btn">
+                    <svg class="icon"><use href="#i-printer"></use></svg>
+                    Print receipt
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>

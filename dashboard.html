@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set name_parts = current_user.full_name.split() %}
+<section class="dash-hero" aria-labelledby="dashboard-greeting">
+    <div class="dash-hero-top">
+        <div class="dash-hero-copy">
+            <span class="eyebrow">Store overview · {{ shop.name }}</span>
+            <h2 class="page-greeting" id="dashboard-greeting">Welcome back, {{ name_parts[0] }}</h2>
+            <p class="page-subtitle">Today's counter performance, stock health and recent bills in one place.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" href="{{ url_for('alerts_page') }}">
+                <svg class="icon"><use href="#i-alert"></use></svg>
+                <span>Review stock</span>
+            </a>
+            <a class="btn btn-primary" href="{{ url_for('billing_page') }}">
+                <svg class="icon"><use href="#i-plus"></use></svg>
+                <span>New Bill</span>
+            </a>
+        </div>
+    </div>
+    <div class="dash-hero-strip">
+        <div class="hero-metric">
+            <span>This month</span>
+            <strong id="hero-month-revenue">—</strong>
+            <small id="hero-month-bills">Loading…</small>
+        </div>
+        <div class="hero-metric">
+            <span>Healthy stock</span>
+            <strong id="hero-healthy">—</strong>
+            <small id="hero-healthy-note">Loading…</small>
+        </div>
+        <div class="hero-metric">
+            <span>Inventory value</span>
+            <strong id="hero-stock-value">—</strong>
+            <small id="hero-retail-value">Loading…</small>
+        </div>
+        <div class="hero-metric">
+            <span>Store status</span>
+            <strong class="hero-status"><i></i>Open</strong>
+            <small>Counter ready for billing</small>
+        </div>
+    </div>
+</section>
+
+<section class="stat-grid" aria-label="Shop summary">
+    <article class="stat-card stat-card-revenue" id="stat-revenue-card">
+        <div class="stat-top">
+            <span class="stat-icon stat-icon-green"><svg class="icon"><use href="#i-rupee"></use></svg></span>
+            <span class="stat-label">Today's revenue</span>
+        </div>
+        <strong class="stat-value" id="stat-today-revenue">—</strong>
+        <div class="stat-foot" id="stat-revenue-foot">
+            <span class="trend-pill trend-neutral">Loading</span>
+            <span>vs yesterday</span>
+        </div>
+    </article>
+
+    <article class="stat-card stat-card-bills">
+        <div class="stat-top">
+            <span class="stat-icon stat-icon-blue"><svg class="icon"><use href="#i-receipt"></use></svg></span>
+            <span class="stat-label">Bills today</span>
+        </div>
+        <strong class="stat-value" id="stat-today-bills">—</strong>
+        <div class="stat-foot">
+            <span>Average bill</span>
+            <strong class="stat-foot-strong" id="stat-avg-bill">—</strong>
+        </div>
+    </article>
+
+    <article class="stat-card stat-card-inventory">
+        <div class="stat-top">
+            <span class="stat-icon stat-icon-amber"><svg class="icon"><use href="#i-box"></use></svg></span>
+            <span class="stat-label">Products in catalog</span>
+        </div>
+        <strong class="stat-value" id="stat-total-products">—</strong>
+        <div class="stat-foot">
+            <span>Stock value</span>
+            <strong class="stat-foot-strong" id="stat-stock-value">—</strong>
+        </div>
+    </article>
+
+    <article class="stat-card stat-card-alerts" id="stat-alerts-card">
+        <div class="stat-top">
+            <span class="stat-icon stat-icon-red"><svg class="icon"><use href="#i-alert"></use></svg></span>
+            <span class="stat-label">Stock alerts</span>
+        </div>
+        <strong class="stat-value" id="stat-alert-count">—</strong>
+        <div class="stat-foot" id="stat-alert-foot">
+            <span>Loading stock levels…</span>
+        </div>
+    </article>
+</section>
+
+<div class="dashboard-grid">
+    <section class="card chart-card" aria-labelledby="sales-chart-title">
+        <div class="card-head">
+            <div>
+                <h3 id="sales-chart-title">Sales overview</h3>
+                <p>Daily revenue for the last 7 days</p>
+            </div>
+            <div class="chart-summary">
+                <span>7-day total</span>
+                <strong id="chart-total">—</strong>
+            </div>
+        </div>
+        <div class="chart-wrap" id="chart-wrap">
+            <div class="chart-canvas" id="sales-chart" role="img" aria-label="Bar chart of daily revenue for the last 7 days"></div>
+            <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+        </div>
+        <div class="chart-legend">
+            <span><i class="legend-dot legend-dot-green"></i> Revenue</span>
+            <span><i class="legend-dot legend-dot-orange"></i> Today</span>
+            <span class="chart-foot-note" id="chart-foot-note"></span>
+        </div>
+    </section>
+
+    <section class="card alerts-card" aria-labelledby="stock-alerts-title">
+        <div class="card-head">
+            <div>
+                <h3 id="stock-alerts-title">Stock alerts</h3>
+                <p>Items that need your attention</p>
+            </div>
+            <span class="count-badge count-badge-red" id="dashboard-alert-badge" hidden>0</span>
+        </div>
+        <div class="alert-list" id="dashboard-alerts">
+            <div class="list-skeleton"><span></span><div><i></i><i></i></div></div>
+            <div class="list-skeleton"><span></span><div><i></i><i></i></div></div>
+            <div class="list-skeleton"><span></span><div><i></i><i></i></div></div>
+        </div>
+        <a class="card-footer-link" href="{{ url_for('alerts_page') }}">
+            <span>View all stock alerts</span>
+            <svg class="icon"><use href="#i-arrow-right"></use></svg>
+        </a>
+    </section>
+
+    <section class="card recent-card" aria-labelledby="recent-bills-title">
+        <div class="card-head">
+            <div>
+                <h3 id="recent-bills-title">Recent bills</h3>
+                <p>Latest sales from your counter</p>
+            </div>
+            <a class="link-btn" href="{{ url_for('sales_page') }}">
+                <span>View all sales</span>
+                <svg class="icon"><use href="#i-arrow-right"></use></svg>
+            </a>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Payment</th>
+                        <th class="text-right">Amount</th>
+                        <th>Time</th>
+                        <th><span class="sr-only">Receipt</span></th>
+                    </tr>
+                </thead>
+                <tbody id="recent-sales-body">
+                    <tr><td colspan="7" class="table-message">Loading recent bills…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card top-card" aria-labelledby="top-products-title">
+        <div class="card-head">
+            <div>
+                <h3 id="top-products-title">Top products</h3>
+                <p>Best sellers in the last 30 days</p>
+            </div>
+        </div>
+        <ol class="top-list" id="top-products">
+            <li class="list-skeleton"><span></span><div><i></i><i></i></div></li>
+            <li class="list-skeleton"><span></span><div><i></i><i></i></div></li>
+            <li class="list-skeleton"><span></span><div><i></i><i></i></div></li>
+        </ol>
+    </section>
+</div>
+
+<div class="insight-grid">
+    <section class="card insight-card" aria-labelledby="category-insights-title">
+        <div class="card-head">
+            <div>
+                <h3 id="category-insights-title">Inventory by category</h3>
+                <p>Products, stock alerts and stock value per category</p>
+            </div>
+            <a class="link-btn" href="{{ url_for('products_page') }}">
+                <span>Manage products</span>
+                <svg class="icon"><use href="#i-arrow-right"></use></svg>
+            </a>
+        </div>
+        <div class="insight-list" id="category-insights">
+            <div class="list-skeleton"><span></span><div><i></i><i></i></div></div>
+            <div class="list-skeleton"><span></span><div><i></i><i></i></div></div>
+            <div class="list-skeleton"><span></span><div><i></i><i></i></div></div>
+        </div>
+    </section>
+
+    <section class="card insight-card" aria-labelledby="payment-mix-title">
+        <div class="card-head">
+            <div>
+                <h3 id="payment-mix-title">Payment mix</h3>
+                <p>Revenue by payment method in the last 30 days</p>
+            </div>
+        </div>
+        <div class="insight-list" id="payment-mix">
+            <div class="list-skeleton"><span></span><div><i></i><i></i></div></div>
+            <div class="list-skeleton"><span></span><div><i></i><i></i></div></div>
+            <div class="list-skeleton"><span></span><div><i></i><i></i></div></div>
+        </div>
+    </section>
+</div>
+{% endblock %}

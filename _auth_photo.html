@@ -1,0 +1,16 @@
+<section class="auth-photo" aria-label="{{ shop.name }} shop photo">
+    <img class="auth-photo-img" src="{{ url_for('static', filename='img/shop-photo.jpg') }}" alt="Inside {{ shop.name }}: wooden shelves stocked with jars of grains, pulses and daily essentials" width="1600" height="1067">
+    <div class="auth-photo-scrim" aria-hidden="true"></div>
+    <div class="auth-awning" aria-hidden="true"></div>
+    <div class="auth-signboard">
+        <span class="auth-signboard-mark"><svg class="icon"><use href="#i-store"></use></svg></span>
+        <div class="auth-signboard-text">
+            <strong>{{ shop.name }}</strong>
+            <span>{{ shop.tagline }}</span>
+        </div>
+    </div>
+    <p class="auth-photo-address">
+        <svg class="icon"><use href="#i-map-pin"></use></svg>
+        <span>{{ shop.address }}</span>
+    </p>
+</section>
